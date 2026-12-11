@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitness Collective: locals teaching locals</title>
+  <meta name="description" content="A free, suburb-based skill swap for exercise in Australia. Share what you can teach, learn what you want, meet up in local parks.">
+  <meta name="theme-color" content="#1f5f4a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%231f5f4a'/%3E%3Cpath d='M28 58 L44 42 L56 54 L72 36' stroke='%23f4a259' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span><span class="brand-name" data-app-name>Fitness Collective</span></a>
+    <nav class="nav">
+      <a href="#/" data-nav="home">Sessions</a>
+      <a href="#/people" data-nav="people">Skill swap</a>
+      <a href="#/host" data-nav="host" class="nav-cta">Host</a>
+      <a href="#/signin" data-nav="me" id="nav-me">Sign in</a>
+    </nav>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="view" tabindex="-1"><p class="muted center pad">Loading…</p></main>
+  <footer class="footer">
+    <p><strong data-app-name>Fitness Collective</strong> is free, forever. Locals teaching locals, in public places.</p>
+    <p><a href="#/about">How it works &amp; safety</a> · Suburb data: <a href="https://www.matthewproctor.com/australian_postcodes" rel="noopener">Matthew Proctor</a></p>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
