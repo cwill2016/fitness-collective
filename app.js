@@ -348,7 +348,7 @@ async function viewSession(id) {
   else if (!me) action = `<a class="btn sun" href="#/signin">Sign in to join</a>`;
   else if (mine) action = `<span class="tag">✓ You're going</span> <button class="btn ghost small" id="leave">Can't make it</button>`;
   else if (full) action = `<span class="pill full">Session full</span>`;
-  else if (s.women_only) action = `<label class="check" style="flex-basis:100%"><input type="checkbox" id="women-ok"> This is a women-only session and I'm eligible to join.</label><button class="btn sun" id="join">I'm in, count me in</button>`;
+  else if (s.women_only) action = `<label class="check" style="flex-basis:100%"><input type="checkbox" id="women-ok"> <span>This is a women-only session and I'm eligible to join.</span></label><button class="btn sun" id="join">I'm in, count me in</button>`;
   else action = `<button class="btn sun" id="join">I'm in, count me in</button>`;
 
   $view.innerHTML = `
@@ -446,7 +446,7 @@ async function viewHost() {
         </div>
         <label class="check field"><input type="checkbox" id="women"> <span><strong>Women only</strong> <span class="hint">Open to ${WOMEN_WHO}. Members confirm this when they join.</span></span></label>
         <div class="field"><label for="desc">What to expect <span class="hint">what to bring, what you'll cover</span></label><textarea id="desc" maxlength="1000" placeholder="Bring water and a towel. We'll warm up, learn the swing and the goblet squat, then do a short easy circuit."></textarea></div>
-        <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" data-modal="terms">Terms of Use</a>.</label>
+        <label class="check field"><input type="checkbox" id="agree" required> <span>I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" data-modal="terms">Terms of Use</a>.</span></label>
         <div id="host-err" class="error"></div>
         <button class="btn sun" type="submit">Post session</button>
       </form>
@@ -618,7 +618,7 @@ async function viewSignin() {
         <form id="auth-form" novalidate>
           <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="pw">Password <span class="hint">${mode === "up" ? "at least 8 characters" : ""}</span></label><input id="pw" type="password" autocomplete="${mode === "up" ? "new-password" : "current-password"}" required minlength="8"></div>
-          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> I'm 18 or over, and I agree to the <a href="#/terms" data-modal="terms">Terms of Use</a> (including the risk warning), the <a href="#/privacy" data-modal="privacy">Privacy Policy</a> and the <a href="#/about" data-modal="about">community guidelines</a>.</label>` : ""}
+          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> <span>I'm 18 or over, and I agree to the <a href="#/terms" data-modal="terms">Terms of Use</a> (including the risk warning), the <a href="#/privacy" data-modal="privacy">Privacy Policy</a> and the <a href="#/about" data-modal="about">community guidelines</a>.</span></label>` : ""}
           <div id="auth-err" class="error"></div>
           <button class="btn sun" type="submit" style="width:100%">${mode === "up" ? "Create my free account" : "Sign in"}</button>
           ${mode === "in" ? `<p class="center small"><button type="button" class="linkbtn" id="forgot">Forgot password?</button></p>` : ""}

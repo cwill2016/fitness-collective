@@ -184,3 +184,38 @@ input::placeholder, textarea::placeholder { color: #8d8590; }
 .btn.ghost, .btn.ghost:hover { color: var(--sun-dark); }
 .btn.danger, .btn.danger:hover { color: var(--danger); }
 .hero .perks { color: #ffb3d4; }
+
+/* ---- Checkbox rows ---- */
+.check > span { flex: 1; min-width: 0; line-height: 1.45; }
+.check input { width: 20px; height: 20px; flex: none; accent-color: var(--green); }
+
+/* ---- Phones ---- */
+@media (max-width: 600px) {
+  main { padding: 12px; }
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .brand { font-size: 1rem; }
+  .logo { width: 26px; height: 26px; }
+  .nav { width: 100%; justify-content: space-between; gap: 2px; }
+  .nav a { padding: 8px 10px; font-size: .9rem; }
+  .hero { padding: 18px 16px; }
+  .hero h1 { font-size: 1.5rem; }
+  .hero p { font-size: .95rem; }
+  .hero .locbar { padding: 10px; }
+  h1 { font-size: 1.4rem; }
+  .card { padding: 14px; }
+  .hint { display: block; margin-top: 2px; }
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 38px; }
+  .spread.section { flex-direction: column; align-items: stretch; }
+  .spread.section .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .spread.section .row > * { max-width: none !important; }
+  .close-x, .has-x > .close-x { width: 36px; height: 36px; font-size: 22px; top: 8px; right: 8px; }
+  .has-x > .tabs { padding-right: 44px; }
+  .tabs button { padding: 10px 10px; }
+  .facts { grid-template-columns: 1fr; gap: 0; }
+  .facts dt { margin-top: 8px; font-size: .85rem; }
+  .row > .btn { flex: 1 1 auto; }
+  .modal-backdrop { padding: 0; align-items: flex-end; }
+  .modal { max-height: 92vh; border-radius: 16px 16px 0 0; }
+  .footer { font-size: .8rem; }
+}
