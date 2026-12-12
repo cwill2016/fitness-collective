@@ -37,6 +37,8 @@ create table if not exists public.sessions (
   cancelled boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- Added 12 Dec 2026: hosts can mark a session as women only.
+alter table public.sessions add column if not exists women_only boolean not null default false;
 create index if not exists sessions_starts_at_idx on public.sessions (starts_at);
 
 -- RSVPs: who is going to which session.

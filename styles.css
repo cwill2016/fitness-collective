@@ -143,3 +143,5 @@ textarea { min-height: 90px; resize: vertical; }
 .has-x { position: relative; }
 .has-x > h1, .has-x .detail-head, .has-x > .tabs { padding-right: 48px; }
 .has-x > .close-x { top: 8px; right: 8px; }
+
+.pill.women { background: #f6e3f0; color: #8a2c6b; font-weight: 600; }

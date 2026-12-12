@@ -23,6 +23,8 @@ const STATE_TZ = {
   SA: "Australia/Adelaide", WA: "Australia/Perth", TAS: "Australia/Hobart", NT: "Australia/Darwin",
 };
 const RADII = [5, 10, 25, 50, 100];
+const WOMEN_BADGE = ` <span class="pill women">♀ Women only</span>`;
+const WOMEN_WHO = "anyone who identifies as a woman, including trans women, and non-binary people comfortable in a women's space";
 
 let me = null;        // auth user
 let profile = null;   // their profile row
@@ -221,7 +223,8 @@ async function viewHome() {
       </div>
     </section>
     <div class="spread section"><h2 style="margin:0">${loc ? `Upcoming near ${esc(loc.name)}` : "Upcoming sessions"}</h2>
-      <input id="skill-filter" placeholder="Filter by skill…" style="max-width:220px" list="skill-list"></div>
+      <div class="row"><input id="skill-filter" placeholder="Filter by skill…" style="max-width:200px" list="skill-list">
+      <select id="who-filter" style="max-width:170px" aria-label="Who can join"><option value="">All sessions</option><option value="women">Women only</option><option value="open">Open to everyone</option></select></div></div>
     <datalist id="skill-list">${SKILLS.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
     <div id="sessions"></div>
     <div id="wanted"></div>`;
@@ -253,10 +256,12 @@ async function viewHome() {
 
   const renderList = () => {
     const f = document.getElementById("skill-filter").value.trim().toLowerCase();
-    const shown = f ? rows.filter((s) => (s.skill + " " + s.title).toLowerCase().includes(f)) : rows;
+    const who = document.getElementById("who-filter").value;
+    const shown = rows.filter((s) => (!f || (s.skill + " " + s.title).toLowerCase().includes(f))
+      && (!who || (who === "women" ? s.women_only : !s.women_only)));
     const box = document.getElementById("sessions");
     if (!shown.length) {
-      box.innerHTML = `<div class="empty card"><h3>No sessions ${loc ? `within ${radius} km of ${esc(loc.name)}` : "yet"}${f ? ` for "${esc(f)}"` : ""}.</h3>
+      box.innerHTML = `<div class="empty card"><h3>No sessions ${loc ? `within ${radius} km of ${esc(loc.name)}` : "yet"}${f ? ` for "${esc(f)}"` : ""}${document.getElementById("who-filter").value === "women" ? " that are women only" : ""}.</h3>
         <p>Be the first. Whatever you can teach, someone nearby wants to learn it.</p><a class="btn sun" href="#/host">Host a free session</a>
         ${loc && radius < 100 ? `<p class="small">Or try a bigger radius above.</p>` : ""}</div>`;
       return;
@@ -264,6 +269,7 @@ async function viewHome() {
     box.innerHTML = `<div class="grid">${shown.map(sessionCard).join("")}</div>`;
   };
   document.getElementById("skill-filter").addEventListener("input", renderList);
+  document.getElementById("who-filter").addEventListener("change", renderList);
   renderList();
   if (loc) renderWanted(loc, radius);
 }
@@ -273,7 +279,7 @@ function sessionCard(s) {
   return `<a class="card session-card" href="#/session/${esc(s.id)}">
     <span class="when">${esc(fmtWhen(s.starts_at, s.state))}</span>
     <h3>${esc(s.title)}</h3>
-    <div><span class="tag">${esc(s.skill)}</span><span class="pill">${esc(s.level)}</span></div>
+    <div><span class="tag">${esc(s.skill)}</span><span class="pill">${esc(s.level)}</span>${s.women_only ? WOMEN_BADGE : ""}</div>
     <div class="meta">📍 ${esc(s.meeting_point)}, ${esc(s.suburb)}${s.dist != null ? ` · ${fmtKm(s.dist)}` : ""}</div>
     <div class="foot"><span class="muted">with ${esc(s.host?.display_name || "a local")}</span>
       <span class="pill ${full ? "full" : ""}">${full ? "Full" : `${s.capacity - s.going} of ${s.capacity} spots left`}</span></div>
@@ -325,6 +331,7 @@ async function viewSession(id) {
   else if (!me) action = `<a class="btn sun" href="#/signin">Sign in to join</a>`;
   else if (mine) action = `<span class="tag">✓ You're going</span> <button class="btn ghost small" id="leave">Can't make it</button>`;
   else if (full) action = `<span class="pill full">Session full</span>`;
+  else if (s.women_only) action = `<label class="check" style="flex-basis:100%"><input type="checkbox" id="women-ok"> This is a women-only session and I'm eligible to join.</label><button class="btn sun" id="join">I'm in, count me in</button>`;
   else action = `<button class="btn sun" id="join">I'm in, count me in</button>`;
 
   $view.innerHTML = `
@@ -332,13 +339,14 @@ async function viewSession(id) {
       <div class="detail-head">
         <div class="when">${esc(fmtWhen(s.starts_at, s.state, { weekday: "long", month: "long" }))}</div>
         <h1>${esc(s.title)}</h1>
-        <div><span class="tag">${esc(s.skill)}</span><span class="pill">${esc(s.level)}</span>${s.cancelled ? ` <span class="pill cancelled">Cancelled</span>` : ""}</div>
+        <div><span class="tag">${esc(s.skill)}</span><span class="pill">${esc(s.level)}</span>${s.women_only ? WOMEN_BADGE : ""}${s.cancelled ? ` <span class="pill cancelled">Cancelled</span>` : ""}</div>
       </div>
       <dl class="facts">
         <dt>Where</dt><dd>${esc(s.meeting_point)}, ${esc(s.suburb)} ${esc(s.state)} ${esc(s.postcode)} · <a href="${mapUrl}" target="_blank" rel="noopener">Map</a>${loc ? ` <span class="muted">(${fmtKm(km(loc, s))} from ${esc(loc.name)})</span>` : ""}</dd>
         <dt>How long</dt><dd>${s.duration_mins} minutes (until ${esc(new Intl.DateTimeFormat("en-AU", { timeZone: tzFor(s.state), hour: "numeric", minute: "2-digit" }).format(end))})</dd>
         <dt>Spots</dt><dd>${going.length} going, ${Math.max(0, s.capacity - going.length)} of ${s.capacity} left</dd>
         <dt>Cost</dt><dd>Free</dd>
+        ${s.women_only ? `<dt>Who</dt><dd>Women only: open to ${WOMEN_WHO}.</dd>` : ""}
       </dl>
       ${s.description ? `<div><h3>What to expect</h3><p style="white-space:pre-wrap">${esc(s.description)}</p></div>` : ""}
       <div class="row">${action} ${!s.cancelled && !past ? `<button class="btn ghost small" id="ics">Add to calendar</button>` : ""} <button class="btn ghost small" id="share">Share</button></div>
@@ -358,6 +366,8 @@ async function viewSession(id) {
   const err = (e) => (document.getElementById("act-err").textContent = e.message?.replace(/^.*?:\s*/, "") || String(e));
   document.getElementById("join")?.addEventListener("click", async (ev) => {
     if (!profile) return void (location.hash = "#/me");
+    const ok = document.getElementById("women-ok");
+    if (ok && !ok.checked) return err({ message: "Please tick the box to confirm you're eligible for this women-only session." });
     ev.target.disabled = true;
     const { error } = await sb.from("rsvps").insert({ session_id: s.id, user_id: me.id });
     if (error) { ev.target.disabled = false; return err(error); }
@@ -417,6 +427,7 @@ async function viewHost() {
           <div class="field"><label for="level">Level</label><select id="level">${["All levels", "Beginner", "Intermediate", "Advanced"].map((l) => `<option>${l}</option>`).join("")}</select></div>
           <div class="field"><label for="cap">Spots</label><input id="cap" type="number" min="1" max="100" value="8"></div>
         </div>
+        <label class="check field"><input type="checkbox" id="women"> <span><strong>Women only</strong> <span class="hint">Open to ${WOMEN_WHO}. Members confirm this when they join.</span></span></label>
         <div class="field"><label for="desc">What to expect <span class="hint">what to bring, what you'll cover</span></label><textarea id="desc" maxlength="1000" placeholder="Bring water and a towel. We'll warm up, learn the swing and the goblet squat, then do a short easy circuit."></textarea></div>
         <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" data-modal="terms">Terms of Use</a>.</label>
         <div id="host-err" class="error"></div>
@@ -445,6 +456,7 @@ async function viewHost() {
       starts_at: starts.toISOString(), duration_mins: +v("dur"), meeting_point: v("meet"),
       suburb: place.name, state: place.state, postcode: place.postcode, lat: place.lat, lng: place.lng,
       capacity: Math.max(1, Math.min(100, +v("cap") || 8)),
+      ...(document.getElementById("women").checked ? { women_only: true } : {}),
     }).select("id").single();
     btn.disabled = false;
     if (error) return void (errBox.textContent = error.message);
@@ -647,6 +659,7 @@ function aboutHtml() {
         <li><strong>Be honest about your level.</strong> Share what you know; you don't need to be a pro, but don't claim qualifications you don't have.</li>
         <li><strong>Look after each other.</strong> Warm up, offer easier options, and stop if anyone is hurt or unwell.</li>
         <li><strong>Be kind and inclusive.</strong> All bodies, ages (18+), backgrounds and abilities are welcome.</li>
+        <li><strong>Women-only sessions.</strong> Hosts can mark a session as women only, to give women a comfortable space to train. These are open to ${WOMEN_WHO}. Please respect them, and don't question anyone about their eligibility.</li>
       </ul>
       <h2>Staying safe</h2>
       <ul>
@@ -692,6 +705,7 @@ function termsHtml() {
         <li>Hosts: describe sessions honestly, check the location is suitable and allowed (some councils need a permit for group fitness in parks), warn participants of known risks, and consider your own public liability insurance.</li>
         <li>Don't post anything unlawful, misleading, offensive, discriminatory or that you don't have the right to share, and don't use the site to sell or advertise.</li>
         <li>Don't misuse other members' information, harass anyone, or try to break or overload the site.</li>
+        <li>Women-only sessions are open to ${WOMEN_WHO}. Only join one if that includes you. Hosts must not exclude or question anyone who is eligible.</li>
       </ul>
 
       <h2>5. Liability</h2>
