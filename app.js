@@ -587,7 +587,7 @@ async function viewSignin() {
     document.getElementById("forgot")?.addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       if (!email) return void (document.getElementById("auth-err").textContent = "Type your email first.");
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + "#/me" });
+      const { error } = await sb.auth.resetPasswordForEmail(email); // link returns to the Site URL set in Supabase
       document.getElementById("auth-err").textContent = error ? error.message : "";
       if (!error) toast("If that email has an account, a reset link is on its way.");
     });
@@ -602,7 +602,7 @@ async function viewSignin() {
       if (mode === "up" && !document.getElementById("adult").checked) return void (errBox.textContent = "Please confirm you're 18+ and agree to the guidelines.");
       const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
       const res = mode === "up"
-        ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname + "#/me" } })
+        ? await sb.auth.signUp({ email, password })
         : await sb.auth.signInWithPassword({ email, password });
       btn.disabled = false;
       if (res.error) return void (errBox.textContent = res.error.message);
