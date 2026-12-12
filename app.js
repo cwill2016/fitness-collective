@@ -176,8 +176,10 @@ const routes = [
 let routeSeq = 0;
 // True when the person has moved to another page since this view started loading.
 const staleSince = (seq) => seq !== routeSeq;
+let pagesSeen = 0;
 async function router() {
   const seq = ++routeSeq;
+  pagesSeen++;
   const hash = location.hash || "#/";
   for (const [re, fn, nav] of routes) {
     const m = hash.match(re);
@@ -417,7 +419,7 @@ async function viewHost() {
           <div class="field"><label for="cap">Spots</label><input id="cap" type="number" min="1" max="100" value="8"></div>
         </div>
         <div class="field"><label for="desc">What to expect <span class="hint">what to bring, what you'll cover</span></label><textarea id="desc" maxlength="1000" placeholder="Bring water and a towel. We'll warm up, learn the swing and the goblet squat, then do a short easy circuit."></textarea></div>
-        <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" target="_blank">Terms of Use</a>.</label>
+        <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" data-modal="terms">Terms of Use</a>.</label>
         <div id="host-err" class="error"></div>
         <button class="btn sun" type="submit">Post session</button>
       </form>
@@ -588,7 +590,7 @@ async function viewSignin() {
         <form id="auth-form" novalidate>
           <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="pw">Password <span class="hint">${mode === "up" ? "at least 8 characters" : ""}</span></label><input id="pw" type="password" autocomplete="${mode === "up" ? "new-password" : "current-password"}" required minlength="8"></div>
-          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> I'm 18 or over, and I agree to the <a href="#/terms" target="_blank">Terms of Use</a> (including the risk warning), the <a href="#/privacy" target="_blank">Privacy Policy</a> and the <a href="#/about" target="_blank">community guidelines</a>.</label>` : ""}
+          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> I'm 18 or over, and I agree to the <a href="#/terms" data-modal="terms">Terms of Use</a> (including the risk warning), the <a href="#/privacy" data-modal="privacy">Privacy Policy</a> and the <a href="#/about" data-modal="about">community guidelines</a>.</label>` : ""}
           <div id="auth-err" class="error"></div>
           <button class="btn sun" type="submit" style="width:100%">${mode === "up" ? "Create my free account" : "Sign in"}</button>
           ${mode === "in" ? `<p class="center small"><button type="button" class="linkbtn" id="forgot">Forgot password?</button></p>` : ""}
@@ -629,8 +631,8 @@ async function viewSignin() {
 }
 
 /* ---------- Views: About ---------- */
-async function viewAbout() {
-  $view.innerHTML = `
+function aboutHtml() {
+  return `
     <article class="card stack" style="max-width:720px;margin:0 auto">
       <h1>How ${esc(APP)} works</h1>
       <p>${esc(APP)} is a free skill swap for exercise. Everyone knows something worth sharing: how to swing a kettlebell safely, fix your running form, get through the surf, hold a handstand. Here, neighbours teach each other in local parks, for free.</p>
@@ -664,8 +666,8 @@ const contactLine = () => CFG.contactEmail
   ? `email <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>`
   : "use the contact details we publish on this site";
 
-async function viewTerms() {
-  $view.innerHTML = `
+function termsHtml() {
+  return `
     <article class="card stack" style="max-width:760px;margin:0 auto">
       <h1>Terms of Use</h1>
       <p class="muted small">Last updated ${LEGAL_UPDATED}</p>
@@ -712,8 +714,8 @@ async function viewTerms() {
     </article>`;
 }
 
-async function viewPrivacy() {
-  $view.innerHTML = `
+function privacyHtml() {
+  return `
     <article class="card stack" style="max-width:760px;margin:0 auto">
       <h1>Privacy Policy</h1>
       <p class="muted small">Last updated ${LEGAL_UPDATED}</p>
@@ -750,6 +752,39 @@ async function viewPrivacy() {
       <p>To ask a question or make a privacy complaint, ${contactLine()}. We'll respond within 30 days. If you're not satisfied, you can contact the Office of the Australian Information Commissioner at <a href="https://www.oaic.gov.au" rel="noopener" target="_blank">oaic.gov.au</a>.</p>
     </article>`;
 }
+
+
+/* Info pages: shown as a page (with a back button) or, from a form, as a closable pop-up. */
+const INFO = { about: () => aboutHtml(), terms: () => termsHtml(), privacy: () => privacyHtml() };
+const backBar = `<p style="max-width:760px;margin:0 auto 12px"><button type="button" class="btn ghost small" data-back>← Back</button></p>`;
+async function viewAbout() { $view.innerHTML = backBar + aboutHtml(); }
+async function viewTerms() { $view.innerHTML = backBar + termsHtml(); }
+async function viewPrivacy() { $view.innerHTML = backBar + privacyHtml(); }
+
+function openInfo(kind) {
+  closeInfo();
+  const wrap = document.createElement("div");
+  wrap.className = "modal-backdrop"; wrap.id = "info-modal";
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(kind)}">
+    <div class="modal-bar"><button type="button" class="btn small" data-close>Close ✕</button></div>
+    <div class="modal-body">${INFO[kind]()}</div>
+    <div class="modal-foot"><button type="button" class="btn sun" data-close>Close and go back</button></div></div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = "hidden";
+  wrap.querySelector("[data-close]").focus();
+}
+function closeInfo() {
+  const m = document.getElementById("info-modal");
+  if (m) { m.remove(); document.body.style.overflow = ""; }
+}
+document.addEventListener("click", (e) => {
+  const open = e.target.closest("a[data-modal]");
+  if (open) { e.preventDefault(); return openInfo(open.dataset.modal); }
+  if (e.target.closest("[data-close]") || e.target.id === "info-modal") return closeInfo();
+  if (e.target.closest("#info-modal a[href^='#/']")) return closeInfo();
+  if (e.target.closest("[data-back]")) { if (pagesSeen > 1) history.back(); else location.hash = "#/"; }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
 
 /* ---------- Boot ---------- */
 (async function boot() {
