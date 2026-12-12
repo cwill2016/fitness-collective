@@ -170,6 +170,8 @@ const routes = [
   [/^#\/me$/, viewMe, "me"],
   [/^#\/signin$/, viewSignin, "me"],
   [/^#\/about$/, viewAbout, ""],
+  [/^#\/terms$/, viewTerms, ""],
+  [/^#\/privacy$/, viewPrivacy, ""],
 ];
 let routeSeq = 0;
 // True when the person has moved to another page since this view started loading.
@@ -415,7 +417,7 @@ async function viewHost() {
           <div class="field"><label for="cap">Spots</label><input id="cap" type="number" min="1" max="100" value="8"></div>
         </div>
         <div class="field"><label for="desc">What to expect <span class="hint">what to bring, what you'll cover</span></label><textarea id="desc" maxlength="1000" placeholder="Bring water and a towel. We'll warm up, learn the swing and the goblet squat, then do a short easy circuit."></textarea></div>
-        <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, and keep it safe for the level I've chosen.</label>
+        <label class="check field"><input type="checkbox" id="agree" required> I'll run this for free, in a public place, keep it safe for the level I've chosen, and follow the <a href="#/terms" target="_blank">Terms of Use</a>.</label>
         <div id="host-err" class="error"></div>
         <button class="btn sun" type="submit">Post session</button>
       </form>
@@ -515,7 +517,8 @@ async function viewMe() {
       </form>
     </div>
     <div id="my-sessions"></div>
-    <p class="center section"><button class="btn ghost small" id="signout">Sign out</button></p>`;
+    <p class="center section"><button class="btn ghost small" id="signout">Sign out</button>
+      ${profile ? ` <button class="btn danger small" id="delete-me">Delete my profile</button>` : ""}</p>`;
 
   let place = p.suburb ? { name: p.suburb, state: p.state, postcode: p.postcode, lat: p.lat, lng: p.lng } : null;
   const sub = document.getElementById("msub");
@@ -528,6 +531,14 @@ async function viewMe() {
     lastTagField.value = cur.join(", ");
   }));
   document.getElementById("signout").addEventListener("click", async () => { await sb.auth.signOut(); location.hash = "#/"; });
+  document.getElementById("delete-me")?.addEventListener("click", async (ev) => {
+    if (ev.target.dataset.sure !== "1") { ev.target.dataset.sure = "1"; ev.target.textContent = "Tap again: deletes your profile, sessions and RSVPs"; return; }
+    const { error } = await sb.from("profiles").delete().eq("id", me.id);
+    if (error) return toast(error.message);
+    await sb.auth.signOut();
+    toast("Your profile, sessions and RSVPs have been deleted.");
+    location.hash = "#/";
+  });
   document.getElementById("me-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errBox = document.getElementById("me-err");
@@ -577,7 +588,7 @@ async function viewSignin() {
         <form id="auth-form" novalidate>
           <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="pw">Password <span class="hint">${mode === "up" ? "at least 8 characters" : ""}</span></label><input id="pw" type="password" autocomplete="${mode === "up" ? "new-password" : "current-password"}" required minlength="8"></div>
-          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> I'm 18 or over and I'll follow the <a href="#/about" target="_blank">community guidelines</a>.</label>` : ""}
+          ${mode === "up" ? `<label class="check field"><input type="checkbox" id="adult"> I'm 18 or over, and I agree to the <a href="#/terms" target="_blank">Terms of Use</a> (including the risk warning), the <a href="#/privacy" target="_blank">Privacy Policy</a> and the <a href="#/about" target="_blank">community guidelines</a>.</label>` : ""}
           <div id="auth-err" class="error"></div>
           <button class="btn sun" type="submit" style="width:100%">${mode === "up" ? "Create my free account" : "Sign in"}</button>
           ${mode === "in" ? `<p class="center small"><button type="button" class="linkbtn" id="forgot">Forgot password?</button></p>` : ""}
@@ -599,7 +610,7 @@ async function viewSignin() {
       errBox.textContent = "";
       if (!/^\S+@\S+\.\S+$/.test(email)) return void (errBox.textContent = "Check your email address.");
       if (password.length < 8) return void (errBox.textContent = "Password needs at least 8 characters.");
-      if (mode === "up" && !document.getElementById("adult").checked) return void (errBox.textContent = "Please confirm you're 18+ and agree to the guidelines.");
+      if (mode === "up" && !document.getElementById("adult").checked) return void (errBox.textContent = "Please confirm you're 18+ and agree to the terms.");
       const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
       const res = mode === "up"
         ? await sb.auth.signUp({ email, password })
@@ -643,6 +654,100 @@ async function viewAbout() {
         <li>Hosts are community members, not ${esc(APP)} staff, and aren't checked or certified by us.</li>
         <li>In an emergency, call <strong>000</strong>.</li>
       </ul>
+    </article>`;
+}
+
+
+/* ---------- Views: Terms & Privacy ---------- */
+const LEGAL_UPDATED = "12 December 2026";
+const contactLine = () => CFG.contactEmail
+  ? `email <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>`
+  : "use the contact details we publish on this site";
+
+async function viewTerms() {
+  $view.innerHTML = `
+    <article class="card stack" style="max-width:760px;margin:0 auto">
+      <h1>Terms of Use</h1>
+      <p class="muted small">Last updated ${LEGAL_UPDATED}</p>
+      <p>${esc(APP)} ("we", "us") is a free, volunteer-run website that helps people in Australia find each other to share exercise skills. By creating an account or using the site you agree to these terms. Please read them, especially the risk warning.</p>
+
+      <h2>1. Risk warning</h2>
+      <div class="notice"><strong>Exercise and outdoor activities carry a risk of injury, illness and, rarely, death.</strong> Sessions listed here are organised and run by members of the public, not by ${esc(APP)}. We do not check, supervise, train, qualify, insure or vet hosts, participants, locations or activities. You take part entirely at your own risk and choice. If you have any health condition or doubt about your fitness, get medical advice before taking part.</div>
+
+      <h2>2. Who can use the site</h2>
+      <p>You must be 18 or over and live in, or be visiting, Australia. You are responsible for keeping your login details safe and for everything done through your account.</p>
+
+      <h2>3. What we do and don't do</h2>
+      <ul>
+        <li>We provide a free noticeboard. We are not a party to any arrangement between members, and we don't employ or endorse hosts.</li>
+        <li>Hosts are not certified by us. Unless a host says otherwise, assume they are an enthusiast, not a qualified instructor.</li>
+        <li>We may remove content or accounts, or change or stop the site, at any time without notice.</li>
+      </ul>
+
+      <h2>4. Your responsibilities</h2>
+      <ul>
+        <li>Follow the <a href="#/about">community guidelines</a>: sessions are free, held in public places, and run safely for the stated level.</li>
+        <li>Only take part in activities within your own ability, and stop if you feel unwell or unsafe.</li>
+        <li>Hosts: describe sessions honestly, check the location is suitable and allowed (some councils need a permit for group fitness in parks), warn participants of known risks, and consider your own public liability insurance.</li>
+        <li>Don't post anything unlawful, misleading, offensive, discriminatory or that you don't have the right to share, and don't use the site to sell or advertise.</li>
+        <li>Don't misuse other members' information, harass anyone, or try to break or overload the site.</li>
+      </ul>
+
+      <h2>5. Liability</h2>
+      <p>Nothing in these terms excludes, restricts or modifies any right or remedy you have under the Australian Consumer Law or any other law that cannot be excluded.</p>
+      <p>Subject to that, and to the full extent the law allows: the site is provided "as is" for free; we make no promises that it will be accurate, available or error-free; and we are not liable for any injury, loss or damage arising from sessions, from dealings between members, or from your use of the site. Where our liability can't be excluded but can be limited, it is limited to supplying the service again.</p>
+      <p>You agree that you are responsible for, and will cover reasonable losses caused by, your own breach of these terms or unlawful conduct.</p>
+
+      <h2>6. Your content</h2>
+      <p>You keep ownership of what you post. You give us permission to display it on the site so the service can work. You can delete your profile at any time from your profile page.</p>
+
+      <h2>7. Changes</h2>
+      <p>We may update these terms. If we make a significant change we'll show a notice on the site. Continuing to use the site means you accept the updated terms.</p>
+
+      <h2>8. Law</h2>
+      <p>These terms are governed by the laws of New South Wales, Australia, and you agree to the non-exclusive jurisdiction of its courts.</p>
+
+      <h2>9. Contact and reporting</h2>
+      <p>To report a safety concern, inappropriate content or a problem, ${contactLine()}. In an emergency, call <strong>000</strong>.</p>
+    </article>`;
+}
+
+async function viewPrivacy() {
+  $view.innerHTML = `
+    <article class="card stack" style="max-width:760px;margin:0 auto">
+      <h1>Privacy Policy</h1>
+      <p class="muted small">Last updated ${LEGAL_UPDATED}</p>
+      <p>${esc(APP)} respects your privacy and aims to handle personal information in line with the Australian Privacy Principles in the <em>Privacy Act 1988</em> (Cth). This policy explains what we collect and why.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Account details:</strong> your email address and password (stored securely by our sign-in provider; we never see your password).</li>
+        <li><strong>Profile:</strong> your first name or nickname, suburb, skills you can teach and want to learn, and an optional short bio.</li>
+        <li><strong>Activity:</strong> sessions you host and sessions you RSVP to.</li>
+        <li><strong>Location:</strong> if you tap "Near me", your browser shares your approximate location once so we can find your nearest suburb. We don't store your exact position.</li>
+      </ul>
+
+      <h2>What other members can see</h2>
+      <p>Your name or nickname, suburb, skills, bio, the sessions you host and the sessions you're going to are visible to anyone using the site. <strong>Your email address is never shown.</strong> Please don't put your phone number, address or other private details in your profile or sessions.</p>
+
+      <h2>How we use it</h2>
+      <p>Only to run the site: to show sessions and members near you, manage sign-in and RSVPs, keep the community safe, and contact you about your account. We don't sell your information, and we don't use it for advertising.</p>
+
+      <h2>Where it's stored</h2>
+      <p>Data is stored with our service providers: Supabase (database and sign-in, hosted in Sydney, Australia) and GitHub Pages (website hosting, which may log visitors' IP addresses). These providers may process data overseas under their own privacy terms. The site stores your chosen suburb and sign-in session in your own browser.</p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>You can view and edit your profile at any time.</li>
+        <li>You can delete your profile, sessions and RSVPs yourself from your profile page. To have your sign-in account (email) removed as well, contact us.</li>
+        <li>You can ask for a copy of, or a correction to, the information we hold about you.</li>
+      </ul>
+
+      <h2>Security</h2>
+      <p>We use reasonable steps to protect your information, including encrypted connections and database rules that let members change only their own information. No online service is completely secure.</p>
+
+      <h2>Questions or complaints</h2>
+      <p>To ask a question or make a privacy complaint, ${contactLine()}. We'll respond within 30 days. If you're not satisfied, you can contact the Office of the Australian Information Commissioner at <a href="https://www.oaic.gov.au" rel="noopener" target="_blank">oaic.gov.au</a>.</p>
     </article>`;
 }
 
