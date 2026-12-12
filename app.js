@@ -756,10 +756,11 @@ function privacyHtml() {
 
 /* Info pages: shown as a page (with a back button) or, from a form, as a closable pop-up. */
 const INFO = { about: () => aboutHtml(), terms: () => termsHtml(), privacy: () => privacyHtml() };
-const backBar = `<p style="max-width:760px;margin:0 auto 12px"><button type="button" class="btn ghost small" data-back>← Back</button></p>`;
-async function viewAbout() { $view.innerHTML = backBar + aboutHtml(); }
-async function viewTerms() { $view.innerHTML = backBar + termsHtml(); }
-async function viewPrivacy() { $view.innerHTML = backBar + privacyHtml(); }
+const backBar = `<p style="max-width:760px;margin:0 auto 12px"><button type="button" class="btn sun" data-back>← Back</button></p>`;
+const backBarBottom = `<p class="center section"><button type="button" class="btn sun" data-back>← Back</button></p>`;
+async function viewAbout() { $view.innerHTML = backBar + aboutHtml() + backBarBottom; }
+async function viewTerms() { $view.innerHTML = backBar + termsHtml() + backBarBottom; }
+async function viewPrivacy() { $view.innerHTML = backBar + privacyHtml() + backBarBottom; }
 
 function openInfo(kind) {
   closeInfo();
