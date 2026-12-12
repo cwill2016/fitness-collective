@@ -756,20 +756,19 @@ function privacyHtml() {
 
 /* Info pages: shown as a page (with a back button) or, from a form, as a closable pop-up. */
 const INFO = { about: () => aboutHtml(), terms: () => termsHtml(), privacy: () => privacyHtml() };
-const backBar = `<p style="max-width:760px;margin:0 auto 12px"><button type="button" class="btn sun" data-back>← Back</button></p>`;
-const backBarBottom = `<p class="center section"><button type="button" class="btn sun" data-back>← Back</button></p>`;
-async function viewAbout() { $view.innerHTML = backBar + aboutHtml() + backBarBottom; }
-async function viewTerms() { $view.innerHTML = backBar + termsHtml() + backBarBottom; }
-async function viewPrivacy() { $view.innerHTML = backBar + privacyHtml() + backBarBottom; }
+const closeX = (attr) => `<button type="button" class="close-x" ${attr} aria-label="Close" title="Close">×</button>`;
+const infoPage = (html) => `<div class="info-page">${closeX("data-back")}${html}</div>`;
+async function viewAbout() { $view.innerHTML = infoPage(aboutHtml()); }
+async function viewTerms() { $view.innerHTML = infoPage(termsHtml()); }
+async function viewPrivacy() { $view.innerHTML = infoPage(privacyHtml()); }
 
 function openInfo(kind) {
   closeInfo();
   const wrap = document.createElement("div");
   wrap.className = "modal-backdrop"; wrap.id = "info-modal";
   wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(kind)}">
-    <div class="modal-bar"><button type="button" class="btn small" data-close>Close ✕</button></div>
-    <div class="modal-body">${INFO[kind]()}</div>
-    <div class="modal-foot"><button type="button" class="btn sun" data-close>Close and go back</button></div></div>`;
+    ${closeX("data-close")}
+    <div class="modal-body">${INFO[kind]()}</div></div>`;
   document.body.appendChild(wrap);
   document.body.style.overflow = "hidden";
   wrap.querySelector("[data-close]").focus();
