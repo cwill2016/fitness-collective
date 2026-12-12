@@ -328,8 +328,7 @@ async function viewSession(id) {
   else action = `<button class="btn sun" id="join">I'm in, count me in</button>`;
 
   $view.innerHTML = `
-    <p><a href="#/">← All sessions</a></p>
-    <article class="card stack">
+    <article class="card stack has-x">${closeX("data-home")}
       <div class="detail-head">
         <div class="when">${esc(fmtWhen(s.starts_at, s.state, { weekday: "long", month: "long" }))}</div>
         <h1>${esc(s.title)}</h1>
@@ -401,7 +400,7 @@ async function viewHost() {
   if (!profile) return needProfile("host a session");
   const tz = tzFor(profile.state);
   $view.innerHTML = `
-    <div class="card" style="max-width:640px;margin:0 auto">
+    <div class="card has-x" style="max-width:640px;margin:0 auto">${closeX("data-home")}
       <h1>Host a free session</h1>
       <p class="muted">Share something you know. Keep it free, in a public place, and friendly for the level you pick.</p>
       <form id="host-form" novalidate>
@@ -460,7 +459,7 @@ async function viewPeople() {
   const loc = currentLoc();
   const radius = loc?.radius || 25;
   $view.innerHTML = `
-    <h1>Skill swap</h1>
+    <div class="has-x">${closeX("data-home")}<h1>Skill swap</h1></div>
     <p class="muted">Locals ${loc ? `within ${radius} km of ${esc(loc.name)}` : "across Australia"} and what they can teach or want to learn. ${profile ? "Highlighted tags are a match with you." : ""}</p>
     ${!loc ? `<div class="notice">Set your suburb on the <a href="#/">Sessions</a> page to see people near you.</div>` : ""}
     ${me && !profile ? `<div class="notice">Add your skills on <a href="#/me">your profile</a> to appear here.</div>` : ""}
@@ -503,7 +502,7 @@ async function viewMe() {
   if (!me) return needSignin("set up your profile");
   const p = profile || {};
   $view.innerHTML = `
-    <div class="card" style="max-width:640px;margin:0 auto">
+    <div class="card has-x" style="max-width:640px;margin:0 auto">${closeX("data-home")}
       <h1>${profile ? "Your profile" : "Welcome! Set up your profile"}</h1>
       <p class="muted small">Your first name, suburb and skills are shown to other members. Your email never is.</p>
       <form id="me-form" novalidate>
@@ -585,7 +584,7 @@ async function viewSignin() {
   let mode = "up";
   const draw = () => {
     $view.innerHTML = `
-      <div class="card" style="max-width:440px;margin:0 auto">
+      <div class="card has-x" style="max-width:440px;margin:0 auto">${closeX("data-home")}
         <div class="tabs"><button data-m="up" class="${mode === "up" ? "active" : ""}">Join free</button><button data-m="in" class="${mode === "in" ? "active" : ""}">Sign in</button></div>
         <form id="auth-form" novalidate>
           <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
@@ -782,6 +781,7 @@ document.addEventListener("click", (e) => {
   if (open) { e.preventDefault(); return openInfo(open.dataset.modal); }
   if (e.target.closest("[data-close]") || e.target.id === "info-modal") return closeInfo();
   if (e.target.closest("#info-modal a[href^='#/']")) return closeInfo();
+  if (e.target.closest("[data-home]")) { location.hash = "#/"; return; }
   if (e.target.closest("[data-back]")) { if (pagesSeen > 1) history.back(); else location.hash = "#/"; }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
