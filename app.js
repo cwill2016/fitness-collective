@@ -215,7 +215,8 @@ async function viewHome() {
   $view.innerHTML = `
     <section class="hero">
       <h1>Locals teaching locals.</h1>
-      <p>Free exercise sessions in your suburb, run by neighbours who know their stuff. Teach what you're good at, learn what you've always wanted to try.</p>
+      <p>Free exercise sessions in your suburb, run by neighbours who know their stuff. Teach what you're good at, learn what you've always wanted to try, and choose women-only sessions whenever you'd prefer.</p>
+      <ul class="perks"><li>✓ Always free</li><li>✓ Local parks and beaches</li><li>✓ Women-only sessions available</li></ul>
       <div class="locbar">
         <div class="suburb-field"><label for="loc-in">Your suburb or postcode</label><input id="loc-in" placeholder="e.g. Marrickville or 2204" value="${loc ? esc(subLabel(loc)) : ""}"></div>
         <div><label for="radius">Within</label><select id="radius">${RADII.map((r) => `<option value="${r}" ${r === radius ? "selected" : ""}>${r} km</option>`).join("")}</select></div>
@@ -227,7 +228,8 @@ async function viewHome() {
       <select id="who-filter" style="max-width:170px" aria-label="Who can join"><option value="">All sessions</option><option value="women">Women only</option><option value="open">Open to everyone</option></select></div></div>
     <datalist id="skill-list">${SKILLS.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
     <div id="sessions"></div>
-    <div id="wanted"></div>`;
+    <div id="wanted"></div>
+    ${storiesHtml()}`;
 
   const input = document.getElementById("loc-in");
   suburbPicker(input, (s) => { setLoc({ ...s, radius: +document.getElementById("radius").value }); viewHome(); });
@@ -272,6 +274,21 @@ async function viewHome() {
   document.getElementById("who-filter").addEventListener("change", renderList);
   renderList();
   if (loc) renderWanted(loc, radius);
+}
+
+// Sample testimonials. They are invented placeholders and are labelled as such on the page,
+// so nobody mistakes them for real reviews. Replace with real member stories (with permission).
+const STORIES = [
+  { quote: "I'd wanted to try kettlebells for years but gyms intimidated me. A women-only beginners session in my local park was exactly the push I needed.", who: "Example: Mel, Marrickville" },
+  { quote: "I've been surfing since I was a kid. Teaching three neighbours to catch their first waves was the best Saturday morning I've had in ages.", who: "Example: Dave, Cronulla" },
+  { quote: "Swapped running-form tips for yoga basics. Now there's a little crew of us who meet every Wednesday before work.", who: "Example: Priya, Carlton" },
+];
+function storiesHtml() {
+  return `<section class="section stories">
+    <h2>Member stories</h2>
+    <span class="sample-label">Example stories only. Real member stories coming soon.</span>
+    <div class="grid">${STORIES.map((t) => `<figure class="card story" style="margin:0"><blockquote>${esc(t.quote)}</blockquote><figcaption class="who">${esc(t.who)}</figcaption></figure>`).join("")}</div>
+  </section>`;
 }
 
 function sessionCard(s) {
