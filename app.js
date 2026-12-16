@@ -690,7 +690,7 @@ function aboutHtml() {
 
 
 /* ---------- Views: Terms & Privacy ---------- */
-const LEGAL_UPDATED = "12 December 2026";
+const LEGAL_UPDATED = "17 December 2026";
 const contactLine = () => CFG.contactEmail
   ? `email <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>`
   : "use the contact details we publish on this site";
@@ -713,6 +713,7 @@ function termsHtml() {
         <li>We provide a free noticeboard. We are not a party to any arrangement between members, and we don't employ or endorse hosts.</li>
         <li>Hosts are not certified by us. Unless a host says otherwise, assume they are an enthusiast, not a qualified instructor.</li>
         <li>We may remove content or accounts, or change or stop the site, at any time without notice.</li>
+        <li>The site may show sponsored or advertising content. It will always be clearly labelled as sponsored or advertising, and we don't endorse advertised products or services.</li>
       </ul>
 
       <h2>4. Your responsibilities</h2>
